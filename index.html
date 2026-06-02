@@ -1,34 +1,47 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>동아일보 탐험 미션</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>동아일보 스탬프 투어</title>
 
 <style>
 body{
-font-family:sans-serif;
-max-width:500px;
-margin:auto;
-padding:20px;
+font-family: Arial, sans-serif;
+max-width: 500px;
+margin: auto;
+padding: 20px;
 }
 
 input{
-width:100%;
-padding:10px;
-margin:10px 0;
+width: 100%;
+padding: 10px;
+margin: 10px 0;
+font-size: 16px;
 }
 
 button{
-width:100%;
-padding:15px;
-background:#003366;
-color:white;
-border:none;
-border-radius:8px;
+width: 100%;
+padding: 15px;
+background: #003366;
+color: white;
+border: none;
+border-radius: 8px;
+font-size: 16px;
+}
+
+#app{
+display:none;
+margin-top:20px;
+}
+
+.stamps{
+font-size: 20px;
+margin: 10px 0;
 }
 </style>
-</head>
+
+<!-- Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
@@ -36,78 +49,92 @@ const supabaseUrl = "https://fotzudtwmgkfsdpmdmlr.supabase.co";
 const supabaseKey = "sb_publishable_wsDl8r48cXkdZe3PH-XUqQ_KL0hcN3l";
 
 const client = supabase.createClient(supabaseUrl, supabaseKey);
-</script>
-<body>
 
-<h1>동아일보 탐험 미션</h1>
+let currentUserId = null;
 
-<p>이름</p>
-<input type="text" id="name">
-
-<p>휴대폰 뒤 4자리</p>
-<input type="text" id="phone">
-
-<button onclick="startMission()">
-시작하기
-</button>
-
-<script>
-<script>
 async function startMission(){
 
-const name =
-document.getElementById("name").value;
-
-const phone =
-document.getElementById("phone").value;
+const name = document.getElementById("name").value;
+const phone = document.getElementById("phone").value;
 
 if(!name || !phone){
-alert("정보를 입력해주세요");
+alert("이름과 번호를 입력해주세요");
 return;
 }
 
-// Supabase에 저장
+// DB 저장
 const { data, error } = await client
-.from('participants')
+.from("participants")
 .insert([
-  {
-    name: name,
-    phone: phone,
-    stamps: 0,
-    completed: false
-  }
-]);
+{
+name: name,
+phone: phone,
+stamps: 0,
+completed: false
+}
+])
+.select();
 
 if(error){
-alert("저장 실패");
+console.log(error);
+alert("저장 실패 (테이블 확인 필요)");
+return;
+}
+
+currentUserId = data[0].id;
+
+localStorage.setItem("userId", currentUserId);
+
+document.getElementById("form").style.display = "none";
+document.getElementById("app").style.display = "block";
+
+loadData();
+}
+
+async function loadData(){
+
+const { data, error } = await client
+.from("participants")
+.select("*")
+.eq("id", currentUserId)
+.single();
+
+if(error){
 console.log(error);
 return;
 }
 
-localStorage.setItem("name",name);
-localStorage.setItem("phone",phone);
+document.getElementById("stampCount").innerText =
+"스탬프: " + data.stamps + " / 8";
 
-alert("참가 등록 완료!");
+if(data.stamps >= 8){
+document.getElementById("status").innerText = "🎉 미션 완료!";
+}
 }
 </script>
 
-const name =
-document.getElementById("name").value;
+</head>
 
-const phone =
-document.getElementById("phone").value;
+<body>
 
-if(!name || !phone){
-alert("정보를 입력해주세요");
-return;
-}
+<h2>동아일보 스탬프 투어</h2>
 
-localStorage.setItem("name",name);
-localStorage.setItem("phone",phone);
+<div id="form">
+<p>이름</p>
+<input id="name" type="text" />
 
-alert("참가 등록 완료");
-}
-</script>
+<p>휴대폰 뒤 4자리</p>
+<input id="phone" type="text" />
+
+<button onclick="startMission()">시작하기</button>
+</div>
+
+<div id="app">
+<div id="stampCount" class="stamps">스탬프: 0 / 8</div>
+<div id="status"></div>
+
+<p>QR 기능은 다음 단계에서 추가됩니다</p>
+</div>
 
 </body>
 </html>
