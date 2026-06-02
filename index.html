@@ -29,7 +29,14 @@ border-radius:8px;
 }
 </style>
 </head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+const supabaseUrl = "https://fotzudtwmgkfsdpmdmlr.supabase.co";
+const supabaseKey = "sb_publishable_wsDl8r48cXkdZe3PH-XUqQ_KL0hcN3l";
+
+const client = supabase.createClient(supabaseUrl, supabaseKey);
+</script>
 <body>
 
 <h1>동아일보 탐험 미션</h1>
@@ -45,7 +52,44 @@ border-radius:8px;
 </button>
 
 <script>
-function startMission(){
+<script>
+async function startMission(){
+
+const name =
+document.getElementById("name").value;
+
+const phone =
+document.getElementById("phone").value;
+
+if(!name || !phone){
+alert("정보를 입력해주세요");
+return;
+}
+
+// Supabase에 저장
+const { data, error } = await client
+.from('participants')
+.insert([
+  {
+    name: name,
+    phone: phone,
+    stamps: 0,
+    completed: false
+  }
+]);
+
+if(error){
+alert("저장 실패");
+console.log(error);
+return;
+}
+
+localStorage.setItem("name",name);
+localStorage.setItem("phone",phone);
+
+alert("참가 등록 완료!");
+}
+</script>
 
 const name =
 document.getElementById("name").value;
