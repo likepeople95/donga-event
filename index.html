@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>동아일보 탐험 미션</title>
+
+<style>
+body{
+font-family:sans-serif;
+max-width:500px;
+margin:auto;
+padding:20px;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:10px 0;
+}
+
+button{
+width:100%;
+padding:15px;
+background:#003366;
+color:white;
+border:none;
+border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>동아일보 탐험 미션</h1>
+
+<p>이름</p>
+<input type="text" id="name">
+
+<p>휴대폰 뒤 4자리</p>
+<input type="text" id="phone">
+
+<button onclick="startMission()">
+시작하기
+</button>
+
+<script>
+function startMission(){
+
+const name =
+document.getElementById("name").value;
+
+const phone =
+document.getElementById("phone").value;
+
+if(!name || !phone){
+alert("정보를 입력해주세요");
+return;
+}
+
+localStorage.setItem("name",name);
+localStorage.setItem("phone",phone);
+
+alert("참가 등록 완료");
+}
+</script>
+
+</body>
+</html>
